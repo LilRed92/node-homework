@@ -28,6 +28,7 @@ const comparePassword = async (inputPassword, storedHash) => {
   return crypto.timingSafeEqual(keyBuffer, derivedKey);
 };
 
+// 🔖 [VIDEO: JWT signing and HttpOnly cookie with CSRF token]
 const signToken = (userId) => {
   const csrfToken = crypto.randomBytes(32).toString("hex");
   const token = jwt.sign({ id: userId, csrfToken }, process.env.JWT_SECRET, {
@@ -142,7 +143,9 @@ const logon = async (req, res, next) => {
     }
 
     const csrfToken = issueAuthCookie(res, user.id);
-    return res.status(200).json({ name: user.name, csrfToken });
+    return res
+      .status(200)
+      .json({ name: user.name, email: user.email, csrfToken });
   } catch (err) {
     return next(err);
   }

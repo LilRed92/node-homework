@@ -1,18 +1,32 @@
 const express = require("express");
+const cookieParser = require("cookie-parser");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+const { xss } = require("express-xss-sanitizer");
 const prisma = require("./db/prisma");
 const timeRouter = require("./routes/timeRoutes");
 const userRouter = require("./routes/userRoutes");
 const taskRouter = require("./routes/taskRoutes");
 const analyticsRouter = require("./routes/analyticsRoutes");
-const authMiddleware = require("./middleware/auth");
+const jwtMiddleware = require("./middleware/jwtMiddleware");
 const notFound = require("./middleware/not-found");
 const errorHandler = require("./middleware/error-handler");
 
-global.user_id = null;
-
 const app = express();
 
+// 🔖 [VIDEO: Security middleware stack with helmet, cookie parser, XSS, and rate limiting]
+app.use(helmet());
+app.use(cookieParser());
 app.use(express.json());
+app.use(xss());
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");
@@ -37,10 +51,10 @@ app.get("/health", async (req, res) => {
 
 app.use("/api", timeRouter);
 app.use("/api/users", userRouter);
-// 🔖 [VIDEO: Protected task routes with auth middleware]
-app.use("/api/tasks", authMiddleware, taskRouter);
-// 🔖 [VIDEO: Protected analytics routes with auth middleware]
-app.use("/api/analytics", authMiddleware, analyticsRouter);
+// 🔖 [VIDEO: Protected task routes with JWT middleware]
+app.use("/api/tasks", jwtMiddleware, taskRouter);
+// 🔖 [VIDEO: Protected analytics routes with JWT middleware]
+app.use("/api/analytics", jwtMiddleware, analyticsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
