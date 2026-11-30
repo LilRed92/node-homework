@@ -14,11 +14,9 @@ const errorHandler = require("./middleware/error-handler");
 
 const app = express();
 
-// 🔖 [VIDEO: Security middleware stack with helmet, cookie parser, XSS, and rate limiting]
-app.use(helmet());
-app.use(cookieParser());
-app.use(express.json());
-app.use(xss());
+app.set("trust proxy", 1);
+
+// 🔖 [VIDEO: Security middleware stack with rate limiting, helmet, cookie parser, and XSS]
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -27,6 +25,10 @@ app.use(
     legacyHeaders: false,
   }),
 );
+app.use(helmet());
+app.use(cookieParser());
+app.use(express.json());
+app.use(xss());
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");

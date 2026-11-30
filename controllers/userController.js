@@ -29,21 +29,18 @@ const comparePassword = async (inputPassword, storedHash) => {
 };
 
 // 🔖 [VIDEO: JWT signing and HttpOnly cookie with CSRF token]
-const signToken = (userId) => {
+const cookieFlags = (req) => ({
+  httpOnly: true,
+  secure: Boolean(req && req.secure) || process.env.NODE_ENV === "production",
+  sameSite: "Strict",
+});
+
+const setJwtCookie = (req, res, userId) => {
   const csrfToken = crypto.randomBytes(32).toString("hex");
   const token = jwt.sign({ id: userId, csrfToken }, process.env.JWT_SECRET, {
     expiresIn: "1d",
   });
-  return { token, csrfToken };
-};
-
-const issueAuthCookie = (res, userId) => {
-  const { token, csrfToken } = signToken(userId);
-  res.cookie("jwt", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "Strict",
-  });
+  res.cookie("jwt", token, cookieFlags(req));
   return csrfToken;
 };
 
@@ -100,7 +97,7 @@ const register = async (req, res, next) => {
       return { user: newUser, welcomeTasks };
     });
 
-    const csrfToken = issueAuthCookie(res, result.user.id);
+    const csrfToken = setJwtCookie(req, res, result.user.id);
     return res.status(201).json({
       user: { name: result.user.name, email: result.user.email },
       csrfToken,
@@ -142,7 +139,7 @@ const logon = async (req, res, next) => {
       return res.status(401).json({ error: "Invalid email or password." });
     }
 
-    const csrfToken = issueAuthCookie(res, user.id);
+    const csrfToken = setJwtCookie(req, res, user.id);
     return res
       .status(200)
       .json({ name: user.name, email: user.email, csrfToken });
@@ -152,7 +149,7 @@ const logon = async (req, res, next) => {
 };
 
 const logoff = async (req, res) => {
-  res.cookie("jwt", "", { httpOnly: true, expires: new Date(0) });
+  res.clearCookie("jwt", cookieFlags(req));
   return res.status(200).json({ message: "Logged off successfully." });
 };
 
