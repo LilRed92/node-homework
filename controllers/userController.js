@@ -38,9 +38,9 @@ const cookieFlags = (req) => ({
 const setJwtCookie = (req, res, userId) => {
   const csrfToken = crypto.randomBytes(32).toString("hex");
   const token = jwt.sign({ id: userId, csrfToken }, process.env.JWT_SECRET, {
-    expiresIn: "1d",
+    expiresIn: "1h",
   });
-  res.cookie("jwt", token, cookieFlags(req));
+  res.cookie("jwt", token, { ...cookieFlags(req), maxAge: 3600000 });
   return csrfToken;
 };
 
