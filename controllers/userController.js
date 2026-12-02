@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const util = require("util");
+const jwt = require("jsonwebtoken");
 const prisma = require("../db/prisma");
 const { userSchema } = require("../validation/userSchema");
 
@@ -25,6 +26,22 @@ const comparePassword = async (inputPassword, storedHash) => {
   const keyBuffer = Buffer.from(key, "hex");
   const derivedKey = await scrypt(inputPassword, salt, 64);
   return crypto.timingSafeEqual(keyBuffer, derivedKey);
+};
+
+// 🔖 [VIDEO: JWT signing and HttpOnly cookie with CSRF token]
+const cookieFlags = (req) => ({ // eslint-disable-line no-unused-vars
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "Strict",
+});
+
+const setJwtCookie = (req, res, userId) => {
+  const csrfToken = crypto.randomBytes(32).toString("hex");
+  const token = jwt.sign({ id: userId, csrfToken }, process.env.JWT_SECRET, {
+    expiresIn: "1h",
+  });
+  res.cookie("jwt", token, { ...cookieFlags(req), maxAge: 3600000 });
+  return csrfToken;
 };
 
 // 🔖 [VIDEO: User registration with Prisma transaction and welcome tasks]
@@ -80,17 +97,11 @@ const register = async (req, res, next) => {
       return { user: newUser, welcomeTasks };
     });
 
-    // Store the user ID globally for session management (not secure for production)
-    global.user_id = result.user.id;
-
-    // Send response with status 201
-    res.status(201);
-    res.json({
-      user: result.user,
-      welcomeTasks: result.welcomeTasks,
-      transactionStatus: "success",
+    const csrfToken = setJwtCookie(req, res, result.user.id);
+    return res.status(201).json({
+      user: { name: result.user.name, email: result.user.email },
+      csrfToken,
     });
-    return;
   } catch (err) {
     if (err.code === "P2002") {
       // send the appropriate error back -- the email was already registered
@@ -128,15 +139,17 @@ const logon = async (req, res, next) => {
       return res.status(401).json({ error: "Invalid email or password." });
     }
 
-    global.user_id = user.id;
-    return res.status(200).json({ name: user.name, email: user.email });
+    const csrfToken = setJwtCookie(req, res, user.id);
+    return res
+      .status(200)
+      .json({ name: user.name, email: user.email, csrfToken });
   } catch (err) {
     return next(err);
   }
 };
 
 const logoff = async (req, res) => {
-  global.user_id = null;
+  res.clearCookie("jwt", cookieFlags(req));
   return res.status(200).json({ message: "Logged off successfully." });
 };
 
