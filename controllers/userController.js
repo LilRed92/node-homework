@@ -29,9 +29,9 @@ const comparePassword = async (inputPassword, storedHash) => {
 };
 
 // 🔖 [VIDEO: JWT signing and HttpOnly cookie with CSRF token]
-const cookieFlags = (req) => ({
+const cookieFlags = (req) => ({ // eslint-disable-line no-unused-vars
   httpOnly: true,
-  secure: Boolean(req && req.secure) || process.env.NODE_ENV === "production",
+  secure: process.env.NODE_ENV === "production",
   sameSite: "Strict",
 });
 

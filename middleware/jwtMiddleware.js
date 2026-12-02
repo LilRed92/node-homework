@@ -10,7 +10,7 @@ const jwtMiddleware = (req, res, next) => {
   const token = req.cookies?.jwt;
 
   if (!token) {
-    return res.status(401).json({ message: "Authentication required" });
+    return res.status(401).json({ message: "No user is authenticated." });
   }
 
   try {
@@ -27,14 +27,14 @@ const jwtMiddleware = (req, res, next) => {
       if (!clientCsrfToken || clientCsrfToken !== decodedToken.csrfToken) {
         return res
           .status(401)
-          .json({ message: "Invalid or missing CSRF token" });
+          .json({ message: "No user is authenticated." });
       }
     }
 
     req.user = { id: decodedToken.id };
     next();
   } catch {
-    return res.status(401).json({ message: "Invalid or expired token" });
+    return res.status(401).json({ message: "No user is authenticated." });
   }
 };
 
