@@ -1,6 +1,5 @@
 const Joi = require("joi");
 
-// 🔖 [VIDEO: Joi Task Validation Schemas]
 const taskSchema = Joi.object({
   title: Joi.string().trim().max(255).required(),
   isCompleted: Joi.boolean().default(false).not(null),

@@ -6,7 +6,6 @@ const { userSchema } = require("../validation/userSchema");
 
 const scrypt = util.promisify(crypto.scrypt);
 
-// 🔖 [VIDEO: Password hashing with salt and scrypt]
 const hashPassword = async (password) => {
   const salt = crypto.randomBytes(16).toString("hex");
   const derivedKey = await scrypt(password, salt, 64);
@@ -28,7 +27,6 @@ const comparePassword = async (inputPassword, storedHash) => {
   return crypto.timingSafeEqual(keyBuffer, derivedKey);
 };
 
-// 🔖 [VIDEO: JWT signing and HttpOnly cookie with CSRF token]
 const cookieFlags = (req) => ({ // eslint-disable-line no-unused-vars
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
@@ -44,7 +42,6 @@ const setJwtCookie = (req, res, userId) => {
   return csrfToken;
 };
 
-// 🔖 [VIDEO: User registration with Prisma transaction and welcome tasks]
 const register = async (req, res, next) => {
   const incomingBody = req.body ?? {};
   const { error, value } = userSchema.validate(incomingBody, {
@@ -58,7 +55,6 @@ const register = async (req, res, next) => {
     });
   }
 
-  // 🔖 [VIDEO: Hashing password during registration]
   value.hashedPassword = await hashPassword(value.password);
   delete value.password;
   const { name, email, hashedPassword } = value;
@@ -112,7 +108,6 @@ const register = async (req, res, next) => {
   }
 };
 
-// 🔖 [VIDEO: User logon with Prisma findUnique and lowercased email]
 const logon = async (req, res, next) => {
   const incomingBody = req.body ?? {};
   let { email, password } = incomingBody;
@@ -132,7 +127,6 @@ const logon = async (req, res, next) => {
       return res.status(401).json({ error: "Invalid email or password." });
     }
 
-    // 🔖 [VIDEO: Comparing passwords during login]
     const passwordMatch = await comparePassword(password, user.hashedPassword);
 
     if (!passwordMatch) {

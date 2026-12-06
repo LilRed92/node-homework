@@ -1,6 +1,5 @@
 const prisma = require("../db/prisma");
 
-// 🔖 [VIDEO: User analytics endpoint with groupBy aggregations and eager loading]
 const getUserAnalytics = async (req, res, next) => {
   try {
     const userId = parseInt(req.params.id, 10);
@@ -67,7 +66,6 @@ const getUserAnalytics = async (req, res, next) => {
   }
 };
 
-// 🔖 [VIDEO: User listing with task counts using _count aggregation and pagination]
 const getUsersWithStats = async (req, res, next) => {
   try {
     const page = parseInt(req.query.page, 10) || 1;
@@ -124,7 +122,6 @@ const getUsersWithStats = async (req, res, next) => {
   }
 };
 
-// 🔖 [VIDEO: Task search using parameterized raw SQL $queryRaw and relevance ranking]
 const searchTasks = async (req, res, next) => {
   try {
     const searchQuery = req.query.q;

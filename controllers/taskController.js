@@ -1,7 +1,6 @@
 const prisma = require("../db/prisma");
 const { taskSchema, patchTaskSchema } = require("../validation/taskSchema");
 
-// 🔖 [VIDEO: Creating task with Prisma create and user scoping]
 const create = async (req, res, next) => {
   const incomingBody = req.body ?? {};
   const { error, value } = taskSchema.validate(incomingBody);
@@ -32,7 +31,6 @@ const create = async (req, res, next) => {
   return res.status(201).json(task);
 };
 
-// 🔖 [VIDEO: Listing tasks with eager loading, pagination, and search filter]
 const index = async (req, res, next) => {
   try {
     const page = parseInt(req.query.page, 10) || 1;
@@ -98,7 +96,6 @@ const index = async (req, res, next) => {
   }
 };
 
-// 🔖 [VIDEO: Retrieving single task with eager loading]
 const show = async (req, res, next) => {
   const id = parseInt(req.params?.id, 10);
 
@@ -139,7 +136,6 @@ const show = async (req, res, next) => {
   }
 };
 
-// 🔖 [VIDEO: Updating task with Prisma update and handling P2025 error]
 const update = async (req, res, next) => {
   const incomingBody = req.body ?? {};
   const { error, value } = patchTaskSchema.validate(incomingBody);
@@ -180,7 +176,6 @@ const update = async (req, res, next) => {
   }
 };
 
-// 🔖 [VIDEO: Deleting task with Prisma delete and handling P2025 error]
 const deleteTask = async (req, res, next) => {
   const id = parseInt(req.params?.id, 10);
 
@@ -209,7 +204,6 @@ const deleteTask = async (req, res, next) => {
   }
 };
 
-// 🔖 [VIDEO: Bulk task creation with validation and createMany]
 const bulkCreate = async (req, res, next) => {
   const { tasks } = req.body;
 

@@ -16,7 +16,6 @@ const app = express();
 
 app.set("trust proxy", 1);
 
-// 🔖 [VIDEO: Security middleware stack with rate limiting, helmet, cookie parser, and XSS]
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -53,9 +52,7 @@ app.get("/health", async (req, res) => {
 
 app.use("/api", timeRouter);
 app.use("/api/users", userRouter);
-// 🔖 [VIDEO: Protected task routes with JWT middleware]
 app.use("/api/tasks", jwtMiddleware, taskRouter);
-// 🔖 [VIDEO: Protected analytics routes with JWT middleware]
 app.use("/api/analytics", jwtMiddleware, analyticsRouter);
 
 app.use(notFound);

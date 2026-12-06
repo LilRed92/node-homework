@@ -13,7 +13,6 @@ const router = express.Router();
 router.get("/", index);
 router.post("/", create);
 
-// 🔖 [VIDEO: Bulk task creation route placed BEFORE parameterized /:id route]
 router.post("/bulk", bulkCreate);
 
 router.get("/:id", show);

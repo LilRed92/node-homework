@@ -5,7 +5,6 @@ const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 /**
  * Verifies the JWT cookie and validates the double-submit CSRF token on state-changing requests.
  */
-// 🔖 [VIDEO: JWT verification and CSRF check with req.user]
 const jwtMiddleware = (req, res, next) => {
   const token = req.cookies?.jwt;
 

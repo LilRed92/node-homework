@@ -6,7 +6,6 @@ const router = express.Router();
 
 router.post("/register", register);
 router.post("/logon", logon);
-// 🔖 [VIDEO: Protected logoff route with JWT middleware]
 router.post("/logoff", jwtMiddleware, logoff);
 
 module.exports = router;
