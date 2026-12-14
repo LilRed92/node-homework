@@ -1,1 +1,30 @@
 Render URL: https://ctd-node-kldearman.onrender.com
+
+Additional back end features
+
+All task routes below require logon first. Register through the front end, then log on through POST /api/users/logon with that account. Send the task requests with the login cookie from that response. Write requests also use the X-CSRF-TOKEN header returned at logon.
+
+1. Pagination on the task list
+   GET /api/tasks?page=1&limit=2
+   Returns the requested page of tasks plus a pagination object with page, limit, total, pages, hasNext, and hasPrev. Page defaults to 1 and limit defaults to 10 when the query parameters are left off.
+
+2. Title search filtering
+   GET /api/tasks?find=task
+   Returns only the signed in user's tasks whose title contains the search text. The match is case insensitive. Pagination parameters can be combined with find, for example GET /api/tasks?find=task&page=1&limit=2
+
+3. Bulk task creation
+   POST /api/tasks/bulk
+   Request body:
+   {
+     "tasks": [
+       { "title": "Bulk task 1", "priority": "high" },
+       { "title": "Bulk task 2", "priority": "medium" }
+     ]
+   }
+   Every task in the array is validated before any are inserted. On success the response is 201 with a message, tasksCreated, and totalRequested.
+
+4. Swagger API documentation
+   GET /api-docs
+   Local: http://localhost:3000/api-docs
+   Render: https://ctd-node-kldearman.onrender.com/api-docs
+   This page documents the user routes and task routes, including what to send and what comes back, and each route can be tried from the page. The Schemas section defines Task, TaskInput, RegisterInput, LogonInput, AuthResponse, and Error. Register and logon are public. The lock on the other routes means they require the logon cookie, and write requests also use the X-CSRF-TOKEN header returned at logon. To test it, register through the front end, open /api-docs, log on under POST /api/users/logon with that account, then use Try it out on GET /api/tasks.
