@@ -11,6 +11,8 @@ const analyticsRouter = require("./routes/analyticsRoutes");
 const jwtMiddleware = require("./middleware/jwtMiddleware");
 const notFound = require("./middleware/not-found");
 const errorHandler = require("./middleware/error-handler");
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./swagger");
 
 const app = express();
 
@@ -49,6 +51,16 @@ app.get("/health", async (req, res) => {
       .json({ status: "error", db: "not connected", error: err.message });
   }
 });
+
+app.use(
+  "/api-docs",
+  (req, res, next) => {
+    res.removeHeader("Content-Security-Policy");
+    next();
+  },
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec),
+);
 
 app.use("/api", timeRouter);
 app.use("/api/users", userRouter);
