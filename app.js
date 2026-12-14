@@ -1,7 +1,7 @@
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
+const rateLimiter = require("express-rate-limit");
 const { xss } = require("express-xss-sanitizer");
 const prisma = require("./db/prisma");
 const timeRouter = require("./routes/timeRoutes");
@@ -17,7 +17,7 @@ const app = express();
 app.set("trust proxy", 1);
 
 app.use(
-  rateLimit({
+  rateLimiter({
     windowMs: 15 * 60 * 1000,
     max: 100,
     standardHeaders: true,
@@ -26,7 +26,7 @@ app.use(
 );
 app.use(helmet());
 app.use(cookieParser());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(xss());
 
 app.get("/", (req, res) => {
